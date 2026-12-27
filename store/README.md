@@ -4,16 +4,9 @@
 
 1. **Create a developer account** at [storedeveloper.microsoft.com](https://storedeveloper.microsoft.com). Choose an individual account, which is free. It needs a personal Microsoft account and a check of your ID.
 2. **Reserve the name** *Codewood* in [Partner Center](https://partner.microsoft.com/dashboard): *Apps and games* > *New product* > *MSIX or PWA app*. Do this before anything else, because it shows whether the name is free.
-3. **Copy the identity.** Under *Product identity*, Partner Center shows three values. Put them in `src/Codewood/Package.appxmanifest`:
-
-   | Partner Center | Package.appxmanifest |
-   |---|---|
-   | Package/Identity/Name | `Name` in `Identity` |
-   | Package/Identity/Publisher | `Publisher` in `Identity` |
-   | Package/Properties/PublisherDisplayName | `PublisherDisplayName` in `Properties` |
-
+3. **Copy the identity** from *Product identity* in Partner Center to `src/Codewood/Package.appxmanifest`. This is done.
 4. **Make this repository public**, so that the link to the privacy policy works.
-5. **Get the package.** Push the change, and download *store-package* from the newest run under *Actions*. Or build it here, which makes `store/output/Codewood_1.0.0.0.msixbundle`:
+5. **Get the package.** Download *store-package* from the newest run on `main` under *Actions*, and unzip it. Or build it here, which makes `store/output/Codewood_1.0.0.0.msixbundle`:
 
    ```bash
    powershell -ExecutionPolicy Bypass -File store\build.ps1

@@ -6,15 +6,15 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
 
-  <!-- For the Microsoft Store, Name, Publisher and PublisherDisplayName must be the ones that Partner Center shows under Product identity. -->
+  <!-- Name, Publisher and PublisherDisplayName are from Product identity in Partner Center. The Microsoft Store refuses other ones. -->
   <Identity
-    Name="Codewood"
-    Publisher="CN=Codewood"
+    Name="BoSborgPetersenApps.Codewood"
+    Publisher="CN=3C53EE05-4DB4-4B86-BE20-3987476DBA8B"
     Version="1.0.0.0" />
 
   <Properties>
     <DisplayName>Codewood</DisplayName>
-    <PublisherDisplayName>Bo Søborg Petersen</PublisherDisplayName>
+    <PublisherDisplayName>Bo Søborg Petersen Apps</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
