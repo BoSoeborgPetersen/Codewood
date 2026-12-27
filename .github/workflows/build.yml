@@ -106,29 +106,6 @@ jobs:
           path: ${{ runner.temp }}/screenshots
           if-no-files-found: ignore
 
-      # The same technical checks that the Microsoft Store does.
-      - name: Certify the installed app
-        run: |
-          [xml]$manifest = Get-Content src/Codewood/Package.appxmanifest
-          $package = Get-AppxPackage $manifest.Package.Identity.Name
-          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
-          $report = "$env:RUNNER_TEMP\certification.xml"
-          & $kit reset
-          & $kit test -packagefullname $package.PackageFullName -reportoutputpath $report
-          if (!(Test-Path $report)) { throw 'There is no report.' }
-          [xml]$result = Get-Content $report
-          $tests = $result.SelectNodes('//TEST')
-          $tests | ForEach-Object { "$($_.RESULT.InnerText.Trim()) $($_.OPTIONAL) $($_.NAME)"; $_.SelectNodes('.//MESSAGE') | ForEach-Object { "    $($_.TEXT)" } }
-          "Overall: $($result.REPORT.OVERALL_RESULT)"
-
-      - name: Upload the certification report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: certification
-          path: ${{ runner.temp }}/certification.xml
-          if-no-files-found: ignore
-
   store-package:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: windows-latest
@@ -157,3 +134,36 @@ jobs:
           name: store-package
           path: store/output/*.msixbundle
           if-no-files-found: error
+
+      # The same technical checks that the Store does. They install the package, so it has to be signed here.
+      - name: Certify the package
+        run: |
+          $packages = (dotnet nuget locals global-packages --list) -replace '^global-packages: ', ''
+          Get-ChildItem "$packages/microsoft.windowsappsdk.runtime" -Recurse -Filter *.msix | Where-Object DirectoryName -Match 'win10-x64$' | ForEach-Object { $_.Name; Add-AppxPackage $_.FullName -ErrorAction Continue }
+
+          [xml]$manifest = Get-Content src/Codewood/Package.appxmanifest
+          $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject $manifest.Package.Identity.Publisher -CertStoreLocation Cert:\CurrentUser\My
+          Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP/test.cer" | Out-Null
+          Import-Certificate -FilePath "$env:RUNNER_TEMP/test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $package = "$env:RUNNER_TEMP\Codewood.msix"
+          Copy-Item store/output/packages/Codewood_x64.msix $package
+          $signtool = Get-ChildItem "$packages/microsoft.windows.sdk.buildtools" -Recurse -Filter signtool.exe | Where-Object FullName -Match '\\x64\\' | Select-Object -First 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $package
+          if ($LASTEXITCODE) { throw 'The package could not be signed.' }
+
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          $report = "$env:RUNNER_TEMP\certification.xml"
+          & $kit reset
+          & $kit test -appxpackagepath $package -reportoutputpath $report | Select-String 'fail|error'
+          if (!(Test-Path $report)) { throw 'There is no report.' }
+          [xml]$result = Get-Content $report
+          $failed = 0
+          foreach ($test in $result.SelectNodes('//TEST')) {
+            $outcome = $test.RESULT.InnerText.Trim()
+            "$outcome $($test.NAME)$(if ($test.OPTIONAL -eq 'TRUE') { ' (optional)' })"
+            if ($outcome -ne 'PASS') { $test.SelectNodes('.//MESSAGE') | Select-Object -First 8 | ForEach-Object { "    $($_.TEXT)" } }
+            if ($outcome -eq 'FAIL' -and $test.OPTIONAL -ne 'TRUE') { $failed++ }
+          }
+          "Overall: $($result.REPORT.OVERALL_RESULT)"
+          if ($failed) { throw "$failed required tests failed." }
+          exit 0

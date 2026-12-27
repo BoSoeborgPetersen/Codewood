@@ -55,12 +55,15 @@ try
     Win(firstRow);
     Lose(firstRow);
 
+    WaitFor("the link to the credits", () => Find("About Codewood").Count == 1);
     Click(Find("About Codewood").Single());
     WaitFor("the credits to be shown", () => Find("Source code and credits").Count == 1);
     Thread.Sleep(500);
     Save("about");
     Press(Keys.Escape);
-    WaitFor("the credits to be closed", () => Find("Source code and credits").Count == 0);
+    // Nothing else can be found until they are gone.
+    WaitFor("the credits to be closed", () => Find("Source code and credits").Count == 0 && Find("Colors can repeat").Count == 1);
+    Thread.Sleep(500);
 
     Click(Find("Colors can repeat").First());
     Click(Find("Holes can be empty").First());
