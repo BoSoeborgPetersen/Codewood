@@ -44,7 +44,7 @@ def hole(x, y, size):
 
 def title(x, y, size):
     text = f'text-anchor="middle" font-family="Gelasio" font-size="{size}" letter-spacing="{size * .12}"'
-    return f'<text x="{x + size * .06}" y="{y + size * .05}" {text} fill="#000" opacity=".6">CODEWOOD</text><text x="{x + size * .06}" y="{y}" {text} fill="#F3D9A4">CODEWOOD</text>'
+    return f'<text x="{x}" y="{y + size * .05}" {text} fill="#000" opacity=".6">CODEWOOD</text><text x="{x}" y="{y}" {text} fill="#F3D9A4">CODEWOOD</text>'
 
 def save(name, width, height, content):
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}">{re.search("<defs>.*</defs>", icon, re.S)[0]}
@@ -62,10 +62,10 @@ def row(y, colors, left, gap, size):
     return "".join(peg(left + i * gap, y, size, c) if c else hole(left + i * gap, y, size) for i, c in enumerate(colors))
 
 # The Store can write over the lowest third of the poster.
-save("poster", 1440, 2160, board(170, 170, 1100, 1240, 70, walnut) + title(720, 390, 150)
+save("poster", 1440, 2160, board(170, 170, 1100, 1240, 70, walnut) + title(720, 380, 132)
      + row(600, [red, yellow, blue, white], 330, 260, 92) + row(850, [green, red, white, yellow], 330, 260, 92)
      + row(1100, [blue, green, red, None], 330, 260, 92) + row(1300, [None] * 4, 330, 260, 60) + cup_at(560, 1340, 860))
-save("box", 2160, 2160, board(230, 200, 1700, 1240, 80, walnut_lying) + title(1080, 500, 235)
+save("box", 2160, 2160, board(230, 200, 1700, 1240, 80, walnut_lying) + title(1080, 490, 205)
      + row(800, [red, yellow, blue, white], 480, 400, 135) + row(1160, [green, None, red, None], 480, 400, 135) + cup_at(1190, 1210, 940))
 save("hero", 1920, 1080, board(120, 190, 1180, 700, 60, walnut_lying)
      + row(370, [red, yellow, blue, white], 290, 280, 90) + row(710, [green, blue, None, None], 290, 280, 90) + cup_at(1120, 260, 780))

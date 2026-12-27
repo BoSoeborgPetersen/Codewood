@@ -245,8 +245,8 @@
                                     </StackPanel>
                                     <Grid>
                                         <TextBlock Text="Changing a rule starts a new game." FontSize="16" FontStyle="Italic" VerticalAlignment="Center"/>
-                                        <HyperlinkButton Content="About" FontFamily="Georgia" FontSize="16" Foreground="#8A5F22" Padding="6, 2" Margin="0, 0, -6, 0" HorizontalAlignment="Right" AllowFocusOnInteraction="False" AutomationProperties.Name="About Codewood">
-                                            <HyperlinkButton.Flyout>
+                                        <Button Style="{StaticResource PlainButtonStyle}" HorizontalAlignment="Right" AutomationProperties.Name="About Codewood">
+                                            <Button.Flyout>
                                                 <Flyout Placement="Top">
                                                     <StackPanel Width="320" Spacing="10">
                                                         <TextBlock FontFamily="Georgia" FontSize="22"><Run Text="Codewood"/> <Run Text="{x:Bind v:MainWindow.Version}"/></TextBlock>
@@ -259,8 +259,9 @@
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Flyout>
-                                            </HyperlinkButton.Flyout>
-                                        </HyperlinkButton>
+                                            </Button.Flyout>
+                                            <TextBlock Text="About" FontSize="16" Foreground="#8A5F22" TextDecorations="Underline" Padding="6, 2"/>
+                                        </Button>
                                     </Grid>
                                 </StackPanel>
                             </Border>
