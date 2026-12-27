@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Codewood (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Codewood (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
