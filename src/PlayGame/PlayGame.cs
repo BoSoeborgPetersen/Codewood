@@ -55,18 +55,16 @@ try
     Win(firstRow);
     Lose(firstRow);
 
-    WaitFor("the link to the credits", () => Find("About Codewood").Count == 1);
-    Click(Find("About Codewood").Single());
+    Click(WaitForOne("About Codewood"));
     WaitFor("the credits to be shown", () => Find("Source code and credits").Count == 1);
     Thread.Sleep(500);
     Save("about");
     Press(Keys.Escape);
-    // Nothing else can be found until they are gone.
-    WaitFor("the credits to be closed", () => Find("Source code and credits").Count == 0 && Find("Colors can repeat").Count == 1);
+    WaitFor("the credits to be closed", () => Find("Source code and credits").Count == 0);
     Thread.Sleep(500);
 
-    Click(Find("Colors can repeat").First());
-    Click(Find("Holes can be empty").First());
+    Click(WaitForOne("Colors can repeat"));
+    Click(WaitForOne("Holes can be empty"));
     WaitFor("the other rules to start a new game, where an empty row can't be confirmed",
         () => ActiveRowY() == firstRow && FindCheckButton() is [var check] && !check.Current.IsEnabled);
     Win(firstRow, otherRules: true);
@@ -124,7 +122,7 @@ try
 
     void StartNewGame(double firstRow)
     {
-        Click(Find("New game").Single());
+        Click(WaitForOne("New game"));
         WaitFor("the new game to start", () => ActiveRow().Count == fieldCount && ActiveRowY() == firstRow && Status() == $"Guess 1 of {rowCount}");
         Thread.Sleep(300);
         Check(ActiveRow().All(b => ReadPeg(b) == 0), "the first row is empty in a new game");
@@ -173,6 +171,14 @@ try
         Check(ActiveRow().Count == 0, "no holes can be picked after the game");
         Check(FindCheckButton().Count == 0, "no row can be confirmed after the game");
         Check(Find("Play again").Count > 0, "the game can be played again");
+    }
+
+    // While the board changes, a search can miss elements that are there all the time.
+    AutomationElement WaitForOne(string name)
+    {
+        List<AutomationElement> found = [];
+        WaitFor($"'{name}'", () => (found = Find(name)).Count == 1);
+        return found[0];
     }
 
     List<AutomationElement> Find(string name) => FindBy(AutomationElement.NameProperty, name);
