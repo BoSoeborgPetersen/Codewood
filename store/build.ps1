@@ -7,9 +7,6 @@ $root = Split-Path $PSScriptRoot
 $project = "$root\src\Codewood"
 [xml]$manifest = Get-Content "$project\Package.appxmanifest" -Encoding UTF8
 $identity = $manifest.Package.Identity
-if ($identity.Publisher -eq 'CN=Codewood') {
-    Write-Warning 'The Store will refuse this package: Package.appxmanifest does not have the identity from Partner Center yet. See store\README.md.'
-}
 
 $output = "$PSScriptRoot\output"
 if (Test-Path $output) { Remove-Item $output -Recurse -Force }

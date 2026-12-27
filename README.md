@@ -25,7 +25,7 @@ To install the app without the Microsoft Store, open a terminal as administrator
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-This builds the app, signs it with a certificate that it creates for you, and makes this computer trust that certificate. Uninstall the app like any other app. The certificate then stays in *Trusted People*, where `certlm.msc` can remove it.
+This builds the app, signs it with a certificate that it creates for you, and makes this computer trust that certificate. Uninstall the app like any other app, and do that before you install it from the Store, because Windows sees them as the same app. The certificate then stays in *Trusted People*, where `certlm.msc` can remove it.
 
 ## Test
 
